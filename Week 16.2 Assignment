@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Role Selector</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    button {
+      background: #4a6cf7;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      background: #9bb0ff;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .dashboard-btn {
+      margin-top: 20px;
+      background: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Assignment 1: Choose an Identity Card</h2>
+    <p>Enter your name to receive a randomly assigned role. Once assigned, the role cannot be changed.</p>
+
+    <input type="text" id="studentName" placeholder="Enter your name" />
+    <button id="assignBtn">Get My Role</button>
+
+    <button class="dashboard-btn" id="dashboardBtn">Teacher Dashboard</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const roles = [
+        "Cherokee farmer (1830)",
+        "Creek leader",
+        "White settler in Tennessee",
+        "Federal official",
+        "Christian missionary",
+        "Frontier merchant"
+      ];
+
+      let assignments = JSON.parse(localStorage.getItem("roleAssignments") || "{}");
+
+      function assignRole() {
+        const name = document.getElementById("studentName").value.trim();
+        const resultDiv = document.getElementById("result");
+
+        if (!name) {
+          resultDiv.textContent = "Please enter your name.";
+          return;
+        }
+
+        if (assignments[name]) {
+          resultDiv.textContent = `Your assigned role: ${assignments[name]}`;
+          return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * roles.length);
+        const assignedRole = roles[randomIndex];
+
+        assignments[name] = assignedRole;
+        localStorage.setItem("roleAssignments", JSON.stringify(assignments));
+
+        resultDiv.textContent = `Your assigned role: ${assignedRole}`;
+
+        document.getElementById("assignBtn").disabled = true;
+        document.getElementById("studentName").disabled = true;
+      }
+
+      function openDashboard() {
+        const password = prompt("Enter teacher password:");
+        if (password !== "TeacherPass123") {
+          alert("Incorrect password.");
+          return;
+        }
+
+        let dashboardText = "Assigned Roles:\n\n";
+        for (const [student, role] of Object.entries(assignments)) {
+          dashboardText += `${student}: ${role}\n`;
+        }
+
+        alert(dashboardText || "No assignments yet.");
+      }
+
+      document.getElementById("assignBtn").addEventListener("click", assignRole);
+      document.getElementById("dashboardBtn").addEventListener("click", openDashboard);
+
+      const deadline = new Date("2025-12-31T23:59:59").getTime();
+      if (Date.now() > deadline) {
+        document.getElementById("assignBtn").disabled = true;
+        document.getElementById("studentName").disabled = true;
+        document.getElementById("result").textContent = "Assignment period has ended.";
+      }
+    });
+  </script>
+</body>
+</html>
